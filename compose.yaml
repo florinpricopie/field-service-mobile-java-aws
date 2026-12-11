@@ -1,0 +1,19 @@
+name: field-service-mobile-java-aws
+services:
+  mongo:
+    image: mongo:8.0
+    ports:
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand({ ping: 1 })"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+networks:
+  default:
+    name: field-service-java-local
+volumes:
+  mongo-data:

@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Field Service Mobile",
+    "slug": "field-service-mobile",
+    "scheme": "field-service-mobile",
+    "version": "0.1.0",
+    "platforms": ["ios", "android"],
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Allow camera access to take a photo for your work report.",
+          "photosPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ]
+  }
+}

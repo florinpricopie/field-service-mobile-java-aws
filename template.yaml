@@ -1,0 +1,222 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Parameters:
+  MongoDbUri:
+    Type: String
+    NoEcho: true
+  JwtSecret:
+    Type: String
+    NoEcho: true
+  R2Endpoint:
+    Type: String
+    Default: ''
+  R2Bucket:
+    Type: String
+    Default: ''
+  R2AccessKeyId:
+    Type: String
+    NoEcho: true
+    Default: ''
+  R2SecretAccessKey:
+    Type: String
+    NoEcho: true
+    Default: ''
+  R2PresignEndpoint:
+    Type: String
+    Default: ''
+  LambdaArchitecture:
+    Type: String
+    Default: arm64
+    AllowedValues: [arm64, x86_64]
+
+Globals:
+  Function:
+    CodeUri: apps/api/
+    Runtime: java21
+    Architectures: [!Ref LambdaArchitecture]
+    MemorySize: 512
+    Timeout: 10
+
+Resources:
+  FieldServiceApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefinitionBody:
+        openapi: 3.0.1
+        info:
+          title: Field Service API
+          version: '1.0'
+        # SAM local needs the media type to encode the multipart body as Base64.
+        x-amazon-apigateway-binary-media-types:
+          - multipart/form-data
+        paths: {}
+  HealthFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: io.fieldservice.api.health.HealthHandler::handleRequest
+      Environment:
+        Variables:
+          MONGODB_URI: !Ref MongoDbUri
+      Events:
+        Health:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FieldServiceApi
+            Path: /health
+            Method: GET
+  LoginFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: io.fieldservice.api.auth.LoginHandler::handleRequest
+      Environment:
+        Variables:
+          MONGODB_URI: !Ref MongoDbUri
+          JWT_SECRET: !Ref JwtSecret
+      Events:
+        Login:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FieldServiceApi
+            Path: /api/v1/auth/login
+            Method: POST
+  WorkOrdersGetFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: io.fieldservice.api.workorders.WorkOrdersGetHandler::handleRequest
+      Environment:
+        Variables:
+          MONGODB_URI: !Ref MongoDbUri
+          JWT_SECRET: !Ref JwtSecret
+      Events:
+        WorkOrderList:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FieldServiceApi
+            Path: /api/v1/work-orders
+            Method: GET
+        WorkOrderDetail:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FieldServiceApi
+            Path: /api/v1/work-orders/{id}
+            Method: GET
+  StartWorkOrderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: io.fieldservice.api.workorders.StartWorkOrderHandler::handleRequest
+      Environment:
+        Variables:
+          MONGODB_URI: !Ref MongoDbUri
+          JWT_SECRET: !Ref JwtSecret
+      Events:
+        StartWorkOrder:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FieldServiceApi
+            Path: /api/v1/work-orders/{id}/start
+            Method: POST
+  CompleteWorkOrderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: io.fieldservice.api.workordersreports.CompleteWorkOrderHandler::handleRequest
+      Environment:
+        Variables:
+          MONGODB_URI: !Ref MongoDbUri
+          JWT_SECRET: !Ref JwtSecret
+          R2_ENDPOINT: !Ref R2Endpoint
+          R2_BUCKET: !Ref R2Bucket
+          R2_ACCESS_KEY_ID: !Ref R2AccessKeyId
+          R2_SECRET_ACCESS_KEY: !Ref R2SecretAccessKey
+      Events:
+        CompleteWorkOrder:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FieldServiceApi
+            Path: /api/v1/work-orders/{id}/complete
+            Method: POST
+  ReportPhotoGetFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: io.fieldservice.api.workordersreports.ReportPhotoGetHandler::handleRequest
+      Environment:
+        Variables:
+          MONGODB_URI: !Ref MongoDbUri
+          JWT_SECRET: !Ref JwtSecret
+          R2_ENDPOINT: !Ref R2Endpoint
+          R2_BUCKET: !Ref R2Bucket
+          R2_ACCESS_KEY_ID: !Ref R2AccessKeyId
+          R2_SECRET_ACCESS_KEY: !Ref R2SecretAccessKey
+          R2_PRESIGN_ENDPOINT: !Ref R2PresignEndpoint
+      Events:
+        ReportPhoto:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FieldServiceApi
+            Path: /api/v1/work-orders/{id}/report/photo
+            Method: GET
+  NotFoundFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: io.fieldservice.api.http.NotFoundHandler::handleRequest
+      Events:
+        UnimplementedRoutes:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FieldServiceApi
+            Path: /api/v1/{proxy+}
+            Method: ANY
+  DispatchGetFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: io.fieldservice.api.dispatch.DispatchGetHandler::handleRequest
+      Environment:
+        Variables:
+          MONGODB_URI: !Ref MongoDbUri
+          JWT_SECRET: !Ref JwtSecret
+      Events:
+        DispatchInbox:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FieldServiceApi
+            Path: /api/v1/dispatch/inbox
+            Method: GET
+        DispatchCompany:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FieldServiceApi
+            Path: /api/v1/dispatch/company
+            Method: GET
+        DispatchTechnicians:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FieldServiceApi
+            Path: /api/v1/dispatch/technicians
+            Method: GET
+        DispatchCompanyDetail:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FieldServiceApi
+            Path: /api/v1/dispatch/company/{id}
+            Method: GET
+  DispatchPostFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: io.fieldservice.api.dispatch.DispatchPostHandler::handleRequest
+      Environment:
+        Variables:
+          MONGODB_URI: !Ref MongoDbUri
+          JWT_SECRET: !Ref JwtSecret
+      Events:
+        ClaimWorkOrder:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FieldServiceApi
+            Path: /api/v1/dispatch/{id}/claim
+            Method: POST
+        AssignWorkOrder:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FieldServiceApi
+            Path: /api/v1/dispatch/{id}/assign
+            Method: POST

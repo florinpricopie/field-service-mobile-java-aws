@@ -1,0 +1,14 @@
+services:
+  s3mock:
+    image: adobe/s3mock:5.2.3
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: field-service-test-reports,field-service-demo-reports
+      COM_ADOBE_TESTING_S3MOCK_STORE_ROOT: /s3mockroot
+      COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT: 'true'
+    ports:
+      - "127.0.0.1:19090:9090"
+    volumes:
+      - s3mock-data:/s3mockroot
+
+volumes:
+  s3mock-data:

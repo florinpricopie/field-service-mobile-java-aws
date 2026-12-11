@@ -1,0 +1,22 @@
+{
+  "name": "field-service-mobile-java-aws",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/mobile"],
+  "engines": {
+    "node": ">=24.3.0 <25"
+  },
+  "scripts": {
+    "start:demo": "bash scripts/start-demo.sh",
+    "dev:mobile": "npm run start --workspace @field-service-mobile/mobile --",
+    "seed:demo": "node --env-file-if-exists=.env scripts/seed-demo.ts",
+    "test:login": "node --test scripts/login.test.mjs",
+    "test:workflow": "node --test scripts/workflow.test.mjs",
+    "test:reports": "node --test scripts/reports.test.mjs",
+    "typecheck": "npm run typecheck --workspace @field-service-mobile/mobile"
+  },
+  "devDependencies": {
+    "mongodb": "7.9.1"
+  }
+}
