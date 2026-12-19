@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { SessionProvider, useSession } from '../features/auth/session';
+import { SessionProvider, useSession } from '../features/auth';
 import { colors } from '../shared/colors';
 
 export default function RootLayout() {

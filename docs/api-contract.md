@@ -23,6 +23,8 @@ Requires a manager account with a company membership.
 
 Inbox items include `id`, `title`, `receivedAt`, `scheduledStartAt`, and `scheduledEndAt`. Company summaries replace `receivedAt` with `status`. Company details add `address`, `description`, `claimedAt`, and `technician`. The last two fields can be `null`.
 
+A `GET /dispatch/company/{id}` response for a `claimed` order also includes `eligibleTechnicians`. It contains the same company-scoped `{ id, displayName }` entries and ordering as the technician roster. The array can be empty. Assignment checks eligibility again and writes the transition conditionally.
+
 ## Technician work orders
 
 Requires a technician account. Orders are scoped to that technician.
@@ -33,15 +35,14 @@ Requires a technician account. Orders are scoped to that technician.
 | `GET /work-orders/{id}` | — | The work order detail. |
 | `POST /work-orders/{id}/start` | — | The updated detail, now `in_progress`. |
 | `POST /work-orders/{id}/complete` | Multipart form with `note` and JPEG `photo` | The updated detail, now `completed`. |
-| `GET /work-orders/{id}/report/photo` | — | `302` with a signed photo URL in the `Location` header. |
 
-Each summary includes `id`, `title`, `status`, `scheduledStartAt`, and `scheduledEndAt`. The detail adds `address`, `description`, `startedAt`, `history`, and `report`. History entries contain `status`, `at`, and `actorId`. The report is `null` until completion, then contains `note`, `completedAt`, and `photoPath`.
+Each summary includes `id`, `title`, `status`, `scheduledStartAt`, and `scheduledEndAt`. The detail adds `address`, `description`, `startedAt`, `history`, and `report`. History entries contain `status`, `at`, and `actorId`. The report is `null` until completion, then contains `note`, `completedAt`, and `photoUrl`.
 
-Completion requires an `in_progress` order, a trimmed note of 1–1,000 characters, and a decodable JPEG up to 5 MiB. If the upload is interrupted, read the order before retrying. A `completed` status confirms the report was saved.
+Completion requires an `in_progress` order, a trimmed note of 1–1,000 characters, and a JPEG up to 5 MiB. If the upload is interrupted, read the order before retrying. A `completed` status confirms the report was saved.
 
 The 5 MiB validation applies to the decoded JPEG. SAM and API Gateway can reject a large multipart invocation before validation because the Base64 payload and event envelope count toward Lambda's invocation limit.
 
-Request `report.photoPath` with the API token, then follow the redirect without the token. The signed URL expires after five minutes.
+Use the signed `report.photoUrl` directly without an API token. The URL expires after five minutes. Read the work order again to renew it. A legacy report without a stored photo key returns `photoUrl: null`. Treat the URL as private. Work-order detail and completion responses use `Cache-Control: private, no-store`.
 
 ## Errors
 

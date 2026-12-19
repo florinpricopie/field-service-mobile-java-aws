@@ -111,8 +111,7 @@ const config = {
     MONGODB_URI: 'mongodb://mongo:27017/field_service_local_demo',
     JWT_SECRET: readFileSync(secretPath, 'utf8'),
   },
-  CompleteWorkOrderFunction: storage,
-  ReportPhotoGetFunction: { ...storage, R2_PRESIGN_ENDPOINT: `http://${host}:19090` },
+  WorkOrderFunction: { ...storage, R2_PRESIGN_ENDPOINT: `http://${host}:19090` },
 };
 writeFileSync(configPath, JSON.stringify(config), { mode: 0o600, flag: 'wx' });
 NODE

@@ -1,0 +1,168 @@
+appId: ${EXPO_GO_APP_ID}
+name: Manager assigns a request and technician completes it with a photo
+---
+- stopApp
+- openLink: ${EXPO_GO_URL}
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: '^Open$'
+          optional: true
+          label: Confirm the system prompt for Expo Go if shown
+- scrollUntilVisible:
+    element:
+      id: login-manager-demo
+    direction: DOWN
+    timeout: 120000
+- tapOn:
+    id: login-manager-demo
+- scrollUntilVisible:
+    element:
+      id: login-submit
+    direction: UP
+- tapOn:
+    id: login-submit
+    enabled: true
+- extendedWaitUntil:
+    visible:
+      id: dispatch-claim-200000000000000000000011
+      enabled: true
+    timeout: 60000
+- tapOn:
+    id: dispatch-claim-200000000000000000000011
+- scrollUntilVisible:
+    element:
+      id: dispatch-order-200000000000000000000011
+      enabled: true
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: dispatch-order-200000000000000000000011
+    enabled: true
+- extendedWaitUntil:
+    visible:
+      id: work-order-overview-title
+      text: '^Outdoor tap leaking$'
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: dispatch-technician-100000000000000000000001
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: dispatch-technician-100000000000000000000001
+- scrollUntilVisible:
+    element:
+      id: dispatch-assign
+    direction: DOWN
+- tapOn:
+    id: dispatch-assign
+    enabled: true
+- scrollUntilVisible:
+    element:
+      id: dispatch-assignee
+    direction: DOWN
+    timeout: 60000
+- assertVisible:
+    id: dispatch-assignee
+    text: '^Alex Demo$'
+- tapOn:
+    id: dispatch-back
+- tapOn:
+    id: dispatch-sign-out
+- scrollUntilVisible:
+    element:
+      id: login-technician-demo
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: login-technician-demo
+- scrollUntilVisible:
+    element:
+      id: login-submit
+    direction: UP
+- tapOn:
+    id: login-submit
+    enabled: true
+- scrollUntilVisible:
+    element:
+      id: work-order-200000000000000000000011
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: work-order-200000000000000000000011
+- extendedWaitUntil:
+    visible:
+      id: work-order-start
+    timeout: 60000
+- tapOn:
+    id: work-order-start
+- scrollUntilVisible:
+    element:
+      id: report-note
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: report-note
+- inputText: Replaced the outdoor tap seal
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: report-demo-photo
+    direction: DOWN
+- tapOn:
+    id: report-demo-photo
+- scrollUntilVisible:
+    element:
+      id: report-complete
+      enabled: true
+    direction: DOWN
+    timeout: 45000
+- tapOn:
+    id: report-complete
+- scrollUntilVisible:
+    element:
+      id: work-order-overview-title
+    direction: UP
+- scrollUntilVisible:
+    element:
+      id: report-saved-note
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: work-order-back
+- scrollUntilVisible:
+    element:
+      id: work-order-200000000000000000000011
+    direction: DOWN
+    timeout: 60000
+- tapOn:
+    id: work-order-200000000000000000000011
+- scrollUntilVisible:
+    element:
+      id: report-saved-note
+    direction: DOWN
+    timeout: 60000
+- assertVisible:
+    id: report-saved-note
+    text: '^Replaced the outdoor tap seal$'
+- scrollUntilVisible:
+    element:
+      id: report-saved-photo-loaded
+    direction: DOWN
+    visibilityPercentage: 70
+    timeout: 60000
+- assertVisible:
+    id: report-saved-photo-loaded
+- takeScreenshot: reopened-report
+- tapOn:
+    id: work-order-back
+- tapOn:
+    id: work-orders-sign-out
+- scrollUntilVisible:
+    element:
+      id: login-submit
+    direction: DOWN
+    timeout: 60000

@@ -3,13 +3,7 @@
     "MONGODB_URI": "mongodb://mongo:27017/field_service_reports_test",
     "JWT_SECRET": "local-integration-tests-only-field-service"
   },
-  "CompleteWorkOrderFunction": {
-    "R2_ENDPOINT": "http://s3mock:9090",
-    "R2_BUCKET": "field-service-test-reports",
-    "R2_ACCESS_KEY_ID": "s3mock-test-key",
-    "R2_SECRET_ACCESS_KEY": "s3mock-test-secret"
-  },
-  "ReportPhotoGetFunction": {
+  "WorkOrderFunction": {
     "R2_ENDPOINT": "http://s3mock:9090",
     "R2_BUCKET": "field-service-test-reports",
     "R2_ACCESS_KEY_ID": "s3mock-test-key",

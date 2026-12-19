@@ -12,16 +12,18 @@ export function Icon({ name, size, color }: { name: IconName; size: number; colo
 interface PrimaryButtonProps {
   label: string;
   onPress: () => void;
+  testID?: string;
   disabled?: boolean;
   busy?: boolean;
   icon?: IconName;
 }
 
-export function PrimaryButton({ label, onPress, disabled = false, busy = false, icon }: PrimaryButtonProps) {
+export function PrimaryButton({ label, onPress, testID, disabled = false, busy = false, icon }: PrimaryButtonProps) {
   const unavailable = disabled || busy;
 
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: unavailable, busy }}

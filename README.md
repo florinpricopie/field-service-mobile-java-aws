@@ -5,6 +5,14 @@ An Expo app for dispatching field service requests and completing work orders. M
 - [Mobile app](apps/mobile) · Expo and React Native.
 - [API](apps/api) · Java 21 Lambda functions behind an API Gateway HTTP API. MongoDB stores work orders and reports. Cloudflare R2 stores report photos, which the API serves through short-lived signed URLs.
 
+## Hexagonal architecture
+
+One Java 21 Maven project serves six Lambda entry points. The `auth`, `company`, `technician` and `workorders` modules group operations by feature. HTTP handlers invoke inbound interfaces. MongoDB, R2, JWT and scrypt adapters implement application-owned outbound ports. [LambdaComposition](apps/api/src/main/java/io/fieldservice/api/composition/LambdaComposition.java) connects them through constructors.
+
+[Package map and dependency diagrams](docs/architecture.md#java-boundaries) · [Architecture decision](docs/decisions/0007-hexagonal-boundaries.md) · [Java tests](docs/java-testing.md)
+
+[Report completion](docs/architecture.md#completing-a-report) illustrates the failure policy. The command uploads a unique photo before the conditional MongoDB update. It deletes the photo on a confirmed write miss and retains it if the outcome is uncertain. A committed report can issue a fresh signed URL on the next authorized read.
+
 ## Run the demo
 
 Install Node.js 24 (24.3 or later), Java 21, Maven, AWS SAM CLI, and Docker with Compose. Start Docker and set up Expo Go for SDK 58 on an iOS simulator or Android emulator. The iOS simulator requires macOS and Xcode.
@@ -29,11 +37,15 @@ The launcher defaults to iOS on macOS and Android on Linux. Use `npm run start:d
 ## Run the checks
 
 ```sh
-npm ci
+npm ci --ignore-scripts
+npm run lint
 npm run typecheck
+npm run test:mobile
 mvn -f apps/api/pom.xml verify
 sam validate --lint
 ```
+
+With Docker running, `mvn -B -ntp -f apps/api/pom.xml -Pintegration-tests clean verify` adds MongoDB integration tests. The [mobile testing guide](docs/mobile-testing.md#maestro-with-expo-go) covers the Maestro workflow.
 
 For the HTTP integration tests, set `architecture` to `arm64` on Apple Silicon or `x86_64` on Intel and AMD.
 
@@ -48,7 +60,11 @@ The tests cover sign-in, dispatch, work orders, and report photos using an isola
 
 ## Reference
 
+- [Architecture](docs/architecture.md)
 - [REST API](docs/api-contract.md)
+- [Local development and database migrations](docs/development.md)
+- [Java and HTTP testing](docs/java-testing.md)
+- [Mobile testing](docs/mobile-testing.md)
 - [Local setup with Cloudflare R2](docs/local-r2.md)
 
 The Expo app and demo data are based on [Field Service Mobile](https://github.com/florinpricopie/field-service-mobile/tree/6c54ef381aa839fff177ef31ca188c228a0926ec).

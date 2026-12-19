@@ -1,4 +1,5 @@
 import { MongoClient, ObjectId, type Db } from 'mongodb';
+import { MigrationError, runMigrations } from './migrations.ts';
 import { hashPassword } from './passwords.ts';
 
 const demoCompanies = {
@@ -130,13 +131,6 @@ async function seedDemoData(db: Db) {
   const users = db.collection('users');
   const workOrders = db.collection('workOrders');
   const companies = db.collection('companies');
-  await Promise.all([
-    users.createIndex({ email: 1 }, { unique: true }),
-    users.createIndex({ companyId: 1, role: 1, displayName: 1, _id: 1 }),
-    workOrders.createIndex({ technicianId: 1, scheduledStartAt: 1, _id: 1 }),
-    workOrders.createIndex({ status: 1, receivedAt: 1, _id: 1 }),
-    workOrders.createIndex({ companyId: 1, scheduledStartAt: 1, _id: 1 }),
-  ]);
 
   for (const { id, name } of Object.values(demoCompanies)) {
     await companies.updateOne({ _id: new ObjectId(id) }, { $setOnInsert: { name } }, { upsert: true });
@@ -193,15 +187,22 @@ async function seedDemoData(db: Db) {
   }
 }
 
-const mongo = new MongoClient(
-  process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27018/field_service_mobile',
-  { serverSelectionTimeoutMS: 2_000 },
-);
-
 try {
-  await mongo.connect();
-  await seedDemoData(mongo.db());
+  const mongo = new MongoClient(
+    process.env.MONGODB_URI ?? 'mongodb://127.0.0.1:27018/field_service_mobile',
+    { serverSelectionTimeoutMS: 2_000 },
+  );
+  try {
+    const db = mongo.db();
+    await runMigrations(db);
+    await seedDemoData(db);
+  } finally {
+    await mongo.close();
+  }
   console.log('Demo companies, accounts, requests and work orders are ready.');
-} finally {
-  await mongo.close();
+} catch (error) {
+  console.error(error instanceof MigrationError
+    ? error.message
+    : 'Unable to seed demo data. Check MongoDB availability and database permissions.');
+  process.exitCode = 1;
 }

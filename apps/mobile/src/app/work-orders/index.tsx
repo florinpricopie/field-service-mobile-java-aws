@@ -1,1 +1,1 @@
-export { WorkOrdersScreen as default } from '../../features/work-orders/WorkOrdersScreen';
+export { WorkOrdersScreen as default } from '../../features/work-orders';

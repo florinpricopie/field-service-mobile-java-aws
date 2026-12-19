@@ -1,0 +1,18 @@
+services:
+  mongo:
+    ports: !override
+      - target: 27017
+        published: "0"
+        host_ip: 127.0.0.1
+  s3mock:
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: ${E2E_BUCKET:?Set the E2E bucket}
+      COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT: 'false'
+    ports: !override
+      - target: 9090
+        published: "0"
+        host_ip: 127.0.0.1
+
+networks:
+  default:
+    name: ${E2E_PROJECT:?Set the E2E project}

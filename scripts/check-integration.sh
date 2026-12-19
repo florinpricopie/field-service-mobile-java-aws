@@ -27,6 +27,7 @@ trap 'exit 143' TERM
 
 curl --silent --show-error --fail --max-time 3 --retry 15 --retry-all-errors --retry-delay 1 \
   'http://127.0.0.1:19090/field-service-test-reports?list-type=2' >/dev/null
+npm run test:migrations
 MONGODB_URI="$TEST_MONGO_URI" npm run seed:demo
 
 sam local start-api --template "$template" --port 3001 --docker-network field-service-java-local \

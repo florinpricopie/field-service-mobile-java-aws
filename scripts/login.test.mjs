@@ -61,9 +61,9 @@ test('malformed or incomplete login requests return bad request', async () => {
   }
 });
 
-test('report routes reject unauthenticated requests', async () => {
+test('work-order detail and completion reject unauthenticated requests', async () => {
   const path = '/api/v1/work-orders/100000000000000000000001';
-  for (const [suffix, method] of [['/complete', 'POST'], ['/report/photo', 'GET']]) {
+  for (const [suffix, method] of [['/complete', 'POST'], ['', 'GET']]) {
     const response = await fetch(new URL(path + suffix, api), { method });
     assert.equal(response.status, 401);
     assert.equal(response.headers.get('www-authenticate'), 'Bearer');

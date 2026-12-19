@@ -12,7 +12,7 @@ docker compose up -d --wait mongo
 npm run seed:demo
 ```
 
-Create `sam-env.json` in the repository root. Git ignores this file. Generate a value for `JWT_SECRET` with `openssl rand -hex 32`. In both function entries, use the bucket's S3 API endpoint, its name, and credentials scoped to the bucket.
+Create `sam-env.json` in the repository root. Git ignores this file. Generate a value for `JWT_SECRET` with `openssl rand -hex 32`. Set the bucket's S3 API endpoint, name, and scoped credentials under `WorkOrderFunction`. Report completion and work-order detail use these settings to return signed photo URLs.
 
 ```json
 {
@@ -20,13 +20,7 @@ Create `sam-env.json` in the repository root. Git ignores this file. Generate a 
     "MONGODB_URI": "mongodb://mongo:27017/field_service_mobile",
     "JWT_SECRET": "<generated secret>"
   },
-  "CompleteWorkOrderFunction": {
-    "R2_ENDPOINT": "https://<account-id>.r2.cloudflarestorage.com",
-    "R2_BUCKET": "<bucket name>",
-    "R2_ACCESS_KEY_ID": "<access key ID>",
-    "R2_SECRET_ACCESS_KEY": "<secret access key>"
-  },
-  "ReportPhotoGetFunction": {
+  "WorkOrderFunction": {
     "R2_ENDPOINT": "https://<account-id>.r2.cloudflarestorage.com",
     "R2_BUCKET": "<bucket name>",
     "R2_ACCESS_KEY_ID": "<access key ID>",

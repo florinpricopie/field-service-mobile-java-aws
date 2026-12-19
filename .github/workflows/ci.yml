@@ -44,16 +44,77 @@ jobs:
         run: npm ci
       - name: Check Java and Expo
         run: |
-          mvn -B -f apps/api/pom.xml verify
+          mvn -B -f apps/api/pom.xml -Pintegration-tests verify
+          npm run lint
           npm run typecheck
+          npm run test:mobile -- --ci --runInBand
       - name: Validate and build SAM
         run: |
           sam validate --lint
           sam build --parameter-overrides "LambdaArchitecture=$SAM_LAMBDA_ARCHITECTURE"
       - name: Start MongoDB and S3Mock
         run: docker compose -f compose.yaml -f compose.test.yaml up -d --wait
-      - name: Test HTTP contracts
+      - name: Test MongoDB migrations and HTTP contracts
         run: bash scripts/check-integration.sh
       - name: Stop test services
         if: ${{ always() }}
         run: docker compose -f compose.yaml -f compose.test.yaml down -v
+
+  mobile-e2e:
+    if: ${{ github.event.repository.visibility == 'public' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: apps/api/pom.xml
+      - uses: aws-actions/setup-sam@341eee193f458fa5aae5d52c94b0c5cf3a1c5a52 # v3
+        with:
+          version: '1.175.0'
+          use-installer: true
+      - name: Install Node dependencies
+        run: npm ci --ignore-scripts
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Download pinned Maestro CLI and Expo Go
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLo maestro.zip --retry 3 https://github.com/mobile-dev-inc/Maestro/releases/download/cli-2.14.0/maestro.zip
+          curl -fsSLo expo-go.apk --retry 3 https://github.com/expo/expo-go-releases/releases/download/Expo-Go-58.0.6/Expo-Go-58.0.6.apk
+          echo '8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500  maestro.zip' | sha256sum --check
+          echo 'd15a4e02fc97ac4d86b8bfa4bde9dad377359fa26a42f40ff84a1f718bd70fb8  expo-go.apk' | sha256sum --check
+          unzip -q maestro.zip
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Run Maestro on Android
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          E2E_ARTIFACTS_DIR: ${{ runner.temp }}/field-service-e2e
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7_pro
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            adb -e install "$RUNNER_TEMP/expo-go.apk"
+            npm run test:e2e -- --android
+      - name: Upload Maestro reports and logs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mobile-e2e
+          path: ${{ runner.temp }}/field-service-e2e/
+          if-no-files-found: ignore

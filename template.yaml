@@ -54,7 +54,7 @@ Resources:
   HealthFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: io.fieldservice.api.health.HealthHandler::handleRequest
+      Handler: io.fieldservice.api.http.system.HealthHandler::handleRequest
       Environment:
         Variables:
           MONGODB_URI: !Ref MongoDbUri
@@ -65,10 +65,10 @@ Resources:
             ApiId: !Ref FieldServiceApi
             Path: /health
             Method: GET
-  LoginFunction:
+  AuthFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: io.fieldservice.api.auth.LoginHandler::handleRequest
+      Handler: io.fieldservice.api.http.auth.AuthHandler::handleRequest
       Environment:
         Variables:
           MONGODB_URI: !Ref MongoDbUri
@@ -80,14 +80,55 @@ Resources:
             ApiId: !Ref FieldServiceApi
             Path: /api/v1/auth/login
             Method: POST
-  WorkOrdersGetFunction:
+  CompanyFunction:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: io.fieldservice.api.workorders.WorkOrdersGetHandler::handleRequest
+      Handler: io.fieldservice.api.http.company.CompanyHandler::handleRequest
       Environment:
         Variables:
           MONGODB_URI: !Ref MongoDbUri
           JWT_SECRET: !Ref JwtSecret
+      Events:
+        DispatchCompany:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FieldServiceApi
+            Path: /api/v1/dispatch/company
+            Method: GET
+        DispatchCompanyDetail:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FieldServiceApi
+            Path: /api/v1/dispatch/company/{id}
+            Method: GET
+  TechnicianFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: io.fieldservice.api.http.technician.TechnicianHandler::handleRequest
+      Environment:
+        Variables:
+          MONGODB_URI: !Ref MongoDbUri
+          JWT_SECRET: !Ref JwtSecret
+      Events:
+        DispatchTechnicians:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FieldServiceApi
+            Path: /api/v1/dispatch/technicians
+            Method: GET
+  WorkOrderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: io.fieldservice.api.http.workorders.WorkOrderHandler::handleRequest
+      Environment:
+        Variables:
+          MONGODB_URI: !Ref MongoDbUri
+          JWT_SECRET: !Ref JwtSecret
+          R2_ENDPOINT: !Ref R2Endpoint
+          R2_BUCKET: !Ref R2Bucket
+          R2_ACCESS_KEY_ID: !Ref R2AccessKeyId
+          R2_SECRET_ACCESS_KEY: !Ref R2SecretAccessKey
+          R2_PRESIGN_ENDPOINT: !Ref R2PresignEndpoint
       Events:
         WorkOrderList:
           Type: HttpApi
@@ -101,113 +142,12 @@ Resources:
             ApiId: !Ref FieldServiceApi
             Path: /api/v1/work-orders/{id}
             Method: GET
-  StartWorkOrderFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      Handler: io.fieldservice.api.workorders.StartWorkOrderHandler::handleRequest
-      Environment:
-        Variables:
-          MONGODB_URI: !Ref MongoDbUri
-          JWT_SECRET: !Ref JwtSecret
-      Events:
-        StartWorkOrder:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FieldServiceApi
-            Path: /api/v1/work-orders/{id}/start
-            Method: POST
-  CompleteWorkOrderFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      Handler: io.fieldservice.api.workordersreports.CompleteWorkOrderHandler::handleRequest
-      Environment:
-        Variables:
-          MONGODB_URI: !Ref MongoDbUri
-          JWT_SECRET: !Ref JwtSecret
-          R2_ENDPOINT: !Ref R2Endpoint
-          R2_BUCKET: !Ref R2Bucket
-          R2_ACCESS_KEY_ID: !Ref R2AccessKeyId
-          R2_SECRET_ACCESS_KEY: !Ref R2SecretAccessKey
-      Events:
-        CompleteWorkOrder:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FieldServiceApi
-            Path: /api/v1/work-orders/{id}/complete
-            Method: POST
-  ReportPhotoGetFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      Handler: io.fieldservice.api.workordersreports.ReportPhotoGetHandler::handleRequest
-      Environment:
-        Variables:
-          MONGODB_URI: !Ref MongoDbUri
-          JWT_SECRET: !Ref JwtSecret
-          R2_ENDPOINT: !Ref R2Endpoint
-          R2_BUCKET: !Ref R2Bucket
-          R2_ACCESS_KEY_ID: !Ref R2AccessKeyId
-          R2_SECRET_ACCESS_KEY: !Ref R2SecretAccessKey
-          R2_PRESIGN_ENDPOINT: !Ref R2PresignEndpoint
-      Events:
-        ReportPhoto:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FieldServiceApi
-            Path: /api/v1/work-orders/{id}/report/photo
-            Method: GET
-  NotFoundFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      Handler: io.fieldservice.api.http.NotFoundHandler::handleRequest
-      Events:
-        UnimplementedRoutes:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FieldServiceApi
-            Path: /api/v1/{proxy+}
-            Method: ANY
-  DispatchGetFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      Handler: io.fieldservice.api.dispatch.DispatchGetHandler::handleRequest
-      Environment:
-        Variables:
-          MONGODB_URI: !Ref MongoDbUri
-          JWT_SECRET: !Ref JwtSecret
-      Events:
         DispatchInbox:
           Type: HttpApi
           Properties:
             ApiId: !Ref FieldServiceApi
             Path: /api/v1/dispatch/inbox
             Method: GET
-        DispatchCompany:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FieldServiceApi
-            Path: /api/v1/dispatch/company
-            Method: GET
-        DispatchTechnicians:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FieldServiceApi
-            Path: /api/v1/dispatch/technicians
-            Method: GET
-        DispatchCompanyDetail:
-          Type: HttpApi
-          Properties:
-            ApiId: !Ref FieldServiceApi
-            Path: /api/v1/dispatch/company/{id}
-            Method: GET
-  DispatchPostFunction:
-    Type: AWS::Serverless::Function
-    Properties:
-      Handler: io.fieldservice.api.dispatch.DispatchPostHandler::handleRequest
-      Environment:
-        Variables:
-          MONGODB_URI: !Ref MongoDbUri
-          JWT_SECRET: !Ref JwtSecret
-      Events:
         ClaimWorkOrder:
           Type: HttpApi
           Properties:
@@ -220,3 +160,26 @@ Resources:
             ApiId: !Ref FieldServiceApi
             Path: /api/v1/dispatch/{id}/assign
             Method: POST
+        StartWorkOrder:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FieldServiceApi
+            Path: /api/v1/work-orders/{id}/start
+            Method: POST
+        CompleteWorkOrder:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FieldServiceApi
+            Path: /api/v1/work-orders/{id}/complete
+            Method: POST
+  NotFoundFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: io.fieldservice.api.http.system.NotFoundHandler::handleRequest
+      Events:
+        UnimplementedRoutes:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref FieldServiceApi
+            Path: /api/v1/{proxy+}
+            Method: ANY

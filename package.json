@@ -10,13 +10,20 @@
   "scripts": {
     "start:demo": "bash scripts/start-demo.sh",
     "dev:mobile": "npm run start --workspace @field-service-mobile/mobile --",
+    "db:migrate": "node scripts/migrate-db.ts",
     "seed:demo": "node --env-file-if-exists=.env scripts/seed-demo.ts",
+    "test:migrations": "node --test scripts/migrations.test.mjs",
     "test:login": "node --test scripts/login.test.mjs",
     "test:workflow": "node --test scripts/workflow.test.mjs",
     "test:reports": "node --test scripts/reports.test.mjs",
+    "test:mobile": "npm run test --workspace @field-service-mobile/mobile --",
+    "test:e2e": "bash scripts/test-mobile-e2e.sh",
+    "lint": "npm run lint --workspace @field-service-mobile/mobile",
     "typecheck": "npm run typecheck --workspace @field-service-mobile/mobile"
   },
   "devDependencies": {
-    "mongodb": "7.9.1"
+    "mongodb": "7.9.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   }
 }

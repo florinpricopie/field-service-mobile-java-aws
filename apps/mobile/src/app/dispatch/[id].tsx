@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { CompanyWorkDetailScreen } from '../../features/dispatch/CompanyWorkDetailScreen';
+import { CompanyWorkDetailScreen } from '../../features/dispatch';
 
 export default function CompanyWorkRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
